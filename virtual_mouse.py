@@ -11,10 +11,9 @@ import pyautogui
 import numpy as np
 import math
 
-# --- OPTIMIZATION 1: REMOVE LATENCY ---
+#OPTIMIZATION 1: REMOVE LATENCY
 pyautogui.PAUSE = 0
-pyautogui.FAILSAFE = False # Be careful! Move mouse to corner won't kill script now.
-# --------------------------------------
+pyautogui.FAILSAFE = False
 
 cap = cv2.VideoCapture(0)
 cap.set(3, 640)
@@ -22,15 +21,15 @@ cap.set(4, 480)
 
 mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(max_num_hands=1, 
-                       min_detection_confidence=0.7, # Higher confidence reduces false detections
+                       min_detection_confidence=0.7,
                        min_tracking_confidence=0.7)
 mp_draw = mp.solutions.drawing_utils
 
 screen_width, screen_height = pyautogui.size()
 frame_reduction = 100
 
-# Smoothening variables
-smoothening = 7  # Increased from 5 to 7 for softer movement
+#Smoothening variables
+smoothening = 7
 plocX, plocY = 0, 0
 clocX, clocY = 0, 0
 
@@ -39,7 +38,7 @@ while True:
     img = cv2.flip(img, 1)
     h, w, _ = img.shape
     
-    # Draw the boundary box
+    #Draw the boundary box
     cv2.rectangle(img, (frame_reduction, frame_reduction), 
                   (w - frame_reduction, h - frame_reduction), (0, 255, 0), 2)
     
@@ -57,43 +56,37 @@ while True:
                 x1, y1 = lmList[8][1], lmList[8][2]  # Index Tip
                 x2, y2 = lmList[4][1], lmList[4][2]  # Thumb Tip
                 
-                # Check for Click (Pinch)
-                # We calculate this FIRST to decide if we should freeze the mouse
+                #Check for Click (Pinch)
+                #We calculate this FIRST to decide if we should freeze the mouse
                 distance = math.hypot(x2 - x1, y2 - y1)
                 is_clicking = distance < 40
                 
-                # --- OPTIMIZATION 3: CLICK STABILIZATION ---
-                # Only move the mouse if we are NOT clicking
+                #OPTIMIZATION 3: CLICK STABILIZATION
+                #Only move the mouse if we are NOT clicking
                 if not is_clicking:
-                    # Convert Coordinates
+                    #Convert Coordinates
                     x3 = np.interp(x1, (frame_reduction, w - frame_reduction), (0, screen_width))
                     y3 = np.interp(y1, (frame_reduction, h - frame_reduction), (0, screen_height))
                     
-                    # Smooth Values
+                    #Smooth Values
                     clocX = plocX + (x3 - plocX) / smoothening
                     clocY = plocY + (y3 - plocY) / smoothening
                     
-                    # --- OPTIMIZATION 2: DEAD ZONE ---
-                    # Only move if the change is significant (> 2 pixels)
-                    # This prevents "micro-jitter" when hand is still
+                    #OPTIMIZATION 2: DEAD ZONE
+                    #Only move if the change is significant (> 2 pixels)
+                    #This prevents "micro-jitter" when hand is still
                     if abs(clocX - plocX) > 2 or abs(clocY - plocY) > 2:
                         pyautogui.moveTo(clocX, clocY)
                         plocX, plocY = clocX, clocY
-                # -------------------------------------------
                 
-                # Handle Click Action
+                #Handle Click Action
                 if is_clicking:
                     cv2.circle(img, (x1, y1), 15, (0, 255, 0), cv2.FILLED)
                     pyautogui.click()
-                    # Optional: Add a small delay to prevent double-clicking too fast
-                    # cv2.waitKey(100) 
+                    #Optional: We can add a small delay to prevent double-clicking too fast
+                    #cv2.waitKey(100)
 
             mp_draw.draw_landmarks(img, hand_landmarks, mp_hands.HAND_CONNECTIONS)
-
-    # Calculate and Display FPS (Frames Per Second)
-    # This helps you see if your computer is lagging
-    # (Optional implementation usually requires a time variable, 
-    # but for now, just seeing the feed is enough)
 
     cv2.imshow("Virtual Mouse", img)
     if cv2.waitKey(1) & 0xFF == ord('q'):
