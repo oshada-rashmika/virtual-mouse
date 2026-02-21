@@ -1,4 +1,4 @@
-# 🖐️ NeuroCursor: The "Minority Report" Virtual Mouse
+# 🖐️ NeuroCursor: The Virtual Mouse from the future
 
 [![Python](https://img.shields.io/badge/Python-3.x-blue?style=for-the-badge&logo=python)](https://www.python.org/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-green?style=for-the-badge&logo=opencv)](https://opencv.org/)
